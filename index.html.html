@@ -1,0 +1,2865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lending ledger</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME VARIABLES (Light & Dark Mode)
+       ========================================================================== */
+    :root {
+      --bg: #f4f6f5;
+      --surface: #ffffff;
+      --surface-2: #edf1ef;
+      --surface-3: #e2e8e5;
+      --input-bg: #f9fbfa;
+      --border: #d5ddd8;
+      --text: #111814;
+      --text-muted: #5b6961;
+      --accent: #187954;
+      --accent-hover: #136244;
+      --accent-btn-text: #ffffff;
+      --accent-soft: #e3f4ec;
+      --accent-text: #115e40;
+      --tab-active-bg: #111814;
+      --tab-active-text: #ffffff;
+      --danger: #c92a2a;
+      --danger-hover: #a61e1e;
+      --danger-soft: #ffe8e8;
+      --warning: #b87414;
+      --warning-border: rgba(184, 116, 20, 0.45);
+      --warning-soft: rgba(184, 116, 20, 0.12);
+      --scheduled: #26598a;
+      --scheduled-soft: #e6f0fa;
+      --shadow-sm: 0 1px 2px rgba(17, 24, 20, 0.05);
+      --shadow-md: 0 6px 18px rgba(17, 24, 20, 0.1);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 14px;
+      --radius-pill: 999px;
+      --tap-min: 42px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f1411;
+        --surface: #161c18;
+        --surface-2: #1d2520;
+        --surface-3: #253029;
+        --input-bg: #101512;
+        --border: #27312b;
+        --text: #f2f5f3;
+        --text-muted: #8f9c95;
+        --accent: #7ad3a8;
+        --accent-hover: #67c296;
+        --accent-btn-text: #0b1c14;
+        --accent-soft: rgba(122, 211, 168, 0.14);
+        --accent-text: #7ad3a8;
+        --tab-active-bg: #f2f5f3;
+        --tab-active-text: #0f1411;
+        --danger: #f06a6a;
+        --danger-hover: #e05252;
+        --danger-soft: rgba(240, 106, 106, 0.14);
+        --warning: #e0a43c;
+        --warning-border: rgba(224, 164, 60, 0.45);
+        --warning-soft: rgba(224, 164, 60, 0.12);
+        --scheduled: #78b2eb;
+        --scheduled-soft: rgba(120, 178, 235, 0.14);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+        --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0f1411;
+      --surface: #161c18;
+      --surface-2: #1d2520;
+      --surface-3: #253029;
+      --input-bg: #101512;
+      --border: #27312b;
+      --text: #f2f5f3;
+      --text-muted: #8f9c95;
+      --accent: #7ad3a8;
+      --accent-hover: #67c296;
+      --accent-btn-text: #0b1c14;
+      --accent-soft: rgba(122, 211, 168, 0.14);
+      --accent-text: #7ad3a8;
+      --tab-active-bg: #f2f5f3;
+      --tab-active-text: #0f1411;
+      --danger: #f06a6a;
+      --danger-hover: #e05252;
+      --danger-soft: rgba(240, 106, 106, 0.14);
+      --warning: #e0a43c;
+      --warning-border: rgba(224, 164, 60, 0.45);
+      --warning-soft: rgba(224, 164, 60, 0.12);
+      --scheduled: #78b2eb;
+      --scheduled-soft: rgba(120, 178, 235, 0.14);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ==========================================================================
+       RESET & BASE TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       LAYOUT CONTAINER & HEADER
+       ========================================================================== */
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 88px;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        padding: 28px 24px 96px;
+      }
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      margin: 0 0 4px;
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .theme-btn {
+      min-width: 38px;
+      min-height: 38px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .theme-btn:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+
+    /* ==========================================================================
+       BUTTONS & FORM CONTROLS
+       ========================================================================== */
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: var(--tap-min);
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      text-decoration: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:hover {
+      background: var(--surface-2);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-btn-text);
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-soft {
+      background: var(--accent-soft);
+      border-color: transparent;
+      color: var(--accent-text);
+    }
+
+    .btn-soft:hover {
+      filter: brightness(0.95);
+    }
+
+    .btn-danger {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-soft);
+      border-color: transparent;
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+    }
+
+    .btn-stepper {
+      min-width: 34px;
+      min-height: 34px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      border-radius: 6px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-stepper:hover {
+      background: var(--surface-2);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: var(--tap-min);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .input-compact {
+      min-height: 34px;
+      height: 34px;
+      padding: 4px 8px;
+      font-size: 0.84rem;
+      border-radius: 6px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      flex: 1 1 auto;
+      min-width: 122px;
+    }
+
+    .textarea {
+      min-height: 180px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      resize: vertical;
+    }
+
+    /* ==========================================================================
+       TOP SUMMARY CARDS (4 CARDS)
+       ========================================================================== */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 520px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 860px) {
+      .summary-grid {
+        grid-template-columns: 0.85fr 1.35fr 0.85fr 1.35fr;
+      }
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 4px;
+    }
+
+    .summary-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .summary-value.overdue-val {
+      color: var(--danger);
+    }
+
+    .summary-label {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .date-stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    .back-week-link {
+      margin-top: 6px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      min-height: 28px;
+      align-self: flex-start;
+    }
+
+    .received-trigger {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .received-trigger:hover .summary-label {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    .breakdown-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .breakdown-panel.hidden {
+      display: none;
+    }
+
+    .breakdown-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    /* ==========================================================================
+       COLLAPSIBLE NEW LOAN CARD
+       ========================================================================== */
+    .new-loan-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px 18px;
+      margin-bottom: 18px;
+    }
+
+    .new-loan-panel.hidden {
+      display: none;
+    }
+
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px 14px;
+    }
+
+    @media (min-width: 600px) {
+      .form-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .form-grid .span-full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .preview-box {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      color: var(--accent-text);
+      line-height: 1.4;
+    }
+
+    .preview-box.hidden {
+      display: none;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* ==========================================================================
+       NAVIGATION TABS (LEFT-ALIGNED PILL/ROUNDED BUTTONS)
+       ========================================================================== */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      min-height: 38px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: var(--radius-sm);
+      padding: 7px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+
+    .tab-btn.active {
+      background: var(--tab-active-bg);
+      border-color: var(--tab-active-bg);
+      color: var(--tab-active-text);
+      font-weight: 700;
+    }
+
+    .tab-count {
+      font-size: 0.78rem;
+      opacity: 0.8;
+    }
+
+    /* ==========================================================================
+       TO COLLECT GROUPS & LOAN CARDS
+       ========================================================================== */
+    .date-group {
+      margin-bottom: 20px;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .group-header-left {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .group-date {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .group-rel {
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .group-rel.late {
+      color: var(--danger);
+    }
+
+    .group-rel.today {
+      color: var(--warning);
+    }
+
+    .group-total {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .loan-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .loan-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+    }
+
+    .loan-card.is-overdue {
+      border-left: 3px solid var(--danger);
+    }
+
+    .loan-card.is-due-today {
+      border-left: 3px solid var(--warning);
+    }
+
+    .loan-card.is-paid {
+      border-left: 3px solid var(--accent);
+    }
+
+    .loan-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .loan-identity {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .loan-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+
+    .loan-name {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .badge-overdue {
+      background: var(--danger-soft);
+      border: 1px solid rgba(240, 106, 106, 0.4);
+      color: var(--danger);
+    }
+
+    .badge-today {
+      background: var(--warning-soft);
+      border: 1px solid var(--warning-border);
+      color: var(--warning);
+    }
+
+    .badge-scheduled {
+      background: var(--scheduled-soft);
+      border: 1px solid rgba(120, 178, 235, 0.35);
+      color: var(--scheduled);
+    }
+
+    .badge-paid {
+      background: var(--accent-soft);
+      border: 1px solid rgba(122, 211, 168, 0.4);
+      color: var(--accent-text);
+    }
+
+    .loan-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .loan-note {
+      margin-top: 4px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .loan-collect-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .collect-amount {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .collect-amount.overdue {
+      color: var(--danger);
+    }
+
+    .collect-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .loan-details-lines {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .loan-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       DRAWERS INSIDE LOAN CARD (Payment Form & Weekly Schedule)
+       ========================================================================== */
+    .card-drawer {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .drawer-title {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .pay-form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .pay-form-row {
+        grid-template-columns: 1.1fr 1.2fr 1.2fr auto;
+        align-items: end;
+      }
+    }
+
+    .payment-history-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .payment-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .payment-item-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .schedule-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .schedule-table th,
+    .schedule-table td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .schedule-table th {
+      background: var(--input-bg);
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .schedule-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ==========================================================================
+       CALENDAR TAB
+       ========================================================================== */
+    .calendar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .cal-month-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cal-totals {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .cal-total-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+    }
+
+    .stat-item-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .stat-item-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 4px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-cell {
+      min-height: 76px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--input-bg);
+      padding: 5px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      overflow: hidden;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    @media (min-width: 640px) {
+      .cal-cell {
+        min-height: 94px;
+        padding: 6px;
+      }
+    }
+
+    .cal-cell:hover {
+      background: var(--surface-2);
+    }
+
+    .cal-cell.other-month {
+      opacity: 0.42;
+    }
+
+    .cal-cell.is-today {
+      border-color: var(--warning);
+    }
+
+    .cal-cell.is-selected {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .cal-day-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+
+    .cal-chip {
+      display: block;
+      width: 100%;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (min-width: 640px) {
+      .cal-chip {
+        font-size: 0.73rem;
+        padding: 2px 5px;
+      }
+    }
+
+    .cal-chip.scheduled {
+      background: var(--scheduled-soft);
+      color: var(--scheduled);
+    }
+
+    .cal-chip.due-today {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .cal-chip.late {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .cal-chip.paid {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      text-decoration: line-through;
+      opacity: 0.85;
+    }
+
+    .day-details-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .day-detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       BACKUP TAB & EMPTY STATES & TOAST
+       ========================================================================== */
+    .backup-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .backup-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .math-guide {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .math-guide li {
+      margin-bottom: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      color: var(--text);
+      font-size: 1.05rem;
+    }
+
+    .error-banner {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--tab-active-bg);
+      color: var(--tab-active-text);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <h1>Lending ledger</h1>
+        <p class="brand-sub">Weekly interest to collect, and principal still out.</p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="toggleNewLoanBtn" aria-expanded="false">+ New loan</button>
+        <button type="button" class="theme-btn" id="themeToggleBtn" title="Switch light or dark theme" aria-label="Switch theme">🌓</button>
+      </div>
+    </header>
+
+    <!-- Top 4 Summary Cards -->
+    <section class="summary-grid" aria-label="Summary metrics">
+      <!-- 1. Principal out -->
+      <article class="summary-card">
+        <div class="summary-value num" id="cardPrincipalOut">₱0</div>
+        <div class="summary-label">Principal out</div>
+      </article>
+
+      <!-- 2. Interest due by -->
+      <article class="summary-card">
+        <div class="summary-value num" id="cardDueByVal">₱0</div>
+        <div class="summary-label">Interest due by</div>
+        <div class="date-stepper">
+          <button type="button" class="btn-stepper" id="dueByPrevBtn" aria-label="Previous week">◀</button>
+          <input type="date" class="input-compact" id="dueByDateInput" aria-label="Interest due by date" />
+          <button type="button" class="btn-stepper" id="dueByNextBtn" aria-label="Next week">▶</button>
+        </div>
+      </article>
+
+      <!-- 3. Overdue -->
+      <article class="summary-card">
+        <div class="summary-value num" id="cardOverdueVal">₱0</div>
+        <div class="summary-label" id="cardOverdueLabel">Overdue (0)</div>
+      </article>
+
+      <!-- 4. Interest received -->
+      <article class="summary-card">
+        <div class="received-trigger" id="receivedBreakdownToggle" role="button" tabindex="0" title="Tap to see which payments are included">
+          <div>
+            <div class="summary-value num" id="cardReceivedVal">₱0</div>
+            <div class="summary-label" id="cardReceivedSub">Received this week</div>
+          </div>
+        </div>
+        <div class="date-stepper">
+          <button type="button" class="btn-stepper" id="recPrevBtn" aria-label="Previous period">◀</button>
+          <input type="date" class="input-compact" id="recDateInput" aria-label="Filter received date" />
+          <button type="button" class="btn-stepper" id="recNextBtn" aria-label="Next period">▶</button>
+        </div>
+        <button type="button" class="btn btn-soft back-week-link" id="recBackWeekBtn" style="display:none;">Back to this week</button>
+      </article>
+    </section>
+
+    <!-- Received Interest Breakdown Panel -->
+    <section class="breakdown-panel hidden" id="receivedBreakdownPanel" aria-label="Received interest breakdown"></section>
+
+    <!-- Collapsible New Loan Card -->
+    <section class="new-loan-panel hidden" id="newLoanPanel" aria-label="New loan form">
+      <h2 class="panel-title">New loan</h2>
+      <form id="newLoanForm" novalidate>
+        <div class="form-grid">
+          <div class="field span-full">
+            <label for="loanNameInput">Borrower</label>
+            <input class="input" id="loanNameInput" type="text" placeholder="Name" required />
+          </div>
+          <div class="field">
+            <label for="loanAmtInput">Amount lent (₱)</label>
+            <input class="input num" id="loanAmtInput" type="number" inputmode="decimal" min="1" step="any" required />
+          </div>
+          <div class="field">
+            <label for="loanDateInput">Date lent</label>
+            <input class="input" id="loanDateInput" type="date" required />
+          </div>
+          <div class="field">
+            <label for="loanRateInput">Interest per week (%)</label>
+            <input class="input num" id="loanRateInput" type="number" inputmode="decimal" min="0" step="any" value="10" required />
+          </div>
+          <div class="field">
+            <label for="loanNoteInput">Note (optional)</label>
+            <input class="input" id="loanNoteInput" type="text" />
+          </div>
+        </div>
+        <div class="preview-box hidden" id="newLoanPreview"></div>
+        <div id="newLoanError"></div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Add loan</button>
+          <button type="button" class="btn" id="cancelNewLoanBtn">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-bar" role="tablist" aria-label="Ledger sections">
+      <button type="button" class="tab-btn active" role="tab" data-tab="collect" aria-selected="true">
+        To collect <span class="tab-count num" id="countCollect"></span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" data-tab="calendar" aria-selected="false">
+        Calendar
+      </button>
+      <button type="button" class="tab-btn" role="tab" data-tab="paid" aria-selected="false">
+        Paid <span class="tab-count num" id="countPaid"></span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" data-tab="backup" aria-selected="false">
+        Backup
+      </button>
+    </nav>
+
+    <!-- Main Dynamic View Area -->
+    <main id="tabContent"></main>
+  </div>
+
+  <!-- Non-blocking Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         CONSTANTS & STORAGE HELPERS
+         ======================================================================== */
+      const STORAGE_KEY = "lending_ledger_v1";
+      const THEME_KEY = "lending_ledger_theme";
+
+      function loadLoansFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return sanitizeLoansArray(parsed);
+          if (parsed && Array.isArray(parsed.loans)) return sanitizeLoansArray(parsed.loans);
+          return [];
+        } catch (err) {
+          showToast("Could not read saved data from browser storage.");
+          return [];
+        }
+      }
+
+      function saveLoansToStorage(loans) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(loans));
+        } catch (err) {
+          showToast("Warning: Could not save to browser storage.");
+        }
+      }
+
+      /* ========================================================================
+         LOCAL DATE UTILITIES (Zero UTC / Timezone Drift)
+         ======================================================================== */
+      function pad2(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      function formatDateStr(dateObj) {
+        return (
+          dateObj.getFullYear() +
+          "-" +
+          pad2(dateObj.getMonth() + 1) +
+          "-" +
+          pad2(dateObj.getDate())
+        );
+      }
+
+      function getTodayStr() {
+        return formatDateStr(new Date());
+      }
+
+      function parseDateLocal(str) {
+        if (!str || typeof str !== "string") return new Date();
+        const parts = str.split("-").map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return new Date();
+        return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0);
+      }
+
+      function isValidDateStr(str) {
+        if (typeof str !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return false;
+        const [y, m, d] = str.split("-").map(Number);
+        const dt = new Date(y, m - 1, d, 12, 0, 0, 0);
+        return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+      }
+
+      function addDays(dateStr, days) {
+        const dt = parseDateLocal(dateStr);
+        dt.setDate(dt.getDate() + days);
+        return formatDateStr(dt);
+      }
+
+      function diffDays(fromStr, toStr) {
+        const a = parseDateLocal(fromStr);
+        const b = parseDateLocal(toStr);
+        const msPerDay = 24 * 60 * 60 * 1000;
+        return Math.round((b - a) / msPerDay);
+      }
+
+      const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const FULL_MONTHS = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+      const SHORT_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const FULL_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+      function formatShortDayDate(dateStr) {
+        const dt = parseDateLocal(dateStr);
+        return SHORT_DAYS[dt.getDay()] + ", " + SHORT_MONTHS[dt.getMonth()] + " " + dt.getDate();
+      }
+
+      function formatMonthDay(dateStr) {
+        const dt = parseDateLocal(dateStr);
+        return SHORT_MONTHS[dt.getMonth()] + " " + dt.getDate();
+      }
+
+      function formatMedDate(dateStr) {
+        const dt = parseDateLocal(dateStr);
+        return SHORT_MONTHS[dt.getMonth()] + " " + dt.getDate() + ", " + dt.getFullYear();
+      }
+
+      function formatFullDate(dateStr) {
+        const dt = parseDateLocal(dateStr);
+        return FULL_DAYS[dt.getDay()] + ", " + SHORT_MONTHS[dt.getMonth()] + " " + dt.getDate() + ", " + dt.getFullYear();
+      }
+
+      function getSundayOfWeek(dateStr) {
+        const dt = parseDateLocal(dateStr);
+        return addDays(dateStr, -dt.getDay());
+      }
+
+      function describeRelativeDays(targetStr, todayStr) {
+        const diff = diffDays(todayStr, targetStr);
+        if (diff === 0) return { text: "Due today", cls: "today" };
+        if (diff < 0) {
+          const late = Math.abs(diff);
+          return { text: late === 1 ? "1 day late" : late + " days late", cls: "late" };
+        }
+        return { text: diff === 1 ? "In 1 day" : "In " + diff + " days", cls: "upcoming" };
+      }
+
+      /* ========================================================================
+         FORMATTING & SANITIZATION HELPERS
+         ======================================================================== */
+      function round2(n) {
+        return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+      }
+
+      function formatPeso(amount) {
+        const val = round2(amount || 0);
+        const hasDecimals = Math.abs(val % 1) > 0.001;
+        return (
+          "₱" +
+          val.toLocaleString("en-PH", {
+            minimumFractionDigits: hasDecimals ? 2 : 0,
+            maximumFractionDigits: 2
+          })
+        );
+      }
+
+      function esc(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function generateId() {
+        return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+      }
+
+      function sanitizeLoansArray(arr) {
+        return arr.map((item) => ({
+          id: String(item.id || generateId()),
+          name: String(item.name || "Unnamed").trim(),
+          amt: Math.max(0, round2(Number(item.amt) || 0)),
+          rate: Math.max(0, round2(Number(item.rate) || 0)),
+          date: isValidDateStr(item.date) ? item.date : getTodayStr(),
+          note: item.note ? String(item.note).trim() : "",
+          ints: Array.isArray(item.ints)
+            ? item.ints
+                .filter((p) => p && isValidDateStr(p.d) && Number(p.a) > 0)
+                .map((p) => ({ d: p.d, a: round2(Number(p.a)) }))
+            : [],
+          prin: Array.isArray(item.prin)
+            ? item.prin
+                .filter((p) => p && isValidDateStr(p.d) && Number(p.a) > 0)
+                .map((p) => ({ d: p.d, a: round2(Number(p.a)) }))
+            : []
+        }));
+      }
+
+      /* ========================================================================
+         CORE LENDING MATH ENGINE
+         ======================================================================== */
+      function evaluateLoan(loan, todayStr, horizonDateStr) {
+        const totalPrincipalPaid = round2(
+          loan.prin.reduce((sum, p) => sum + Number(p.a || 0), 0)
+        );
+        const remainingPrincipal = Math.max(0, round2(loan.amt - totalPrincipalPaid));
+
+        const totalInterestPaid = round2(
+          loan.ints.reduce((sum, p) => sum + Number(p.a || 0), 0)
+        );
+
+        let interestPool = totalInterestPaid;
+        const weeks = [];
+        let k = 1;
+        const maxWeeksGuard = 2600;
+
+        while (k <= maxWeeksGuard) {
+          const weekStart = addDays(loan.date, 7 * (k - 1));
+          const dueDate = addDays(loan.date, 7 * k);
+
+          const prinPaidAtStart = round2(
+            loan.prin.reduce((sum, p) => (p.d <= weekStart ? sum + Number(p.a || 0) : sum), 0)
+          );
+          const principalAtStart = Math.max(0, round2(loan.amt - prinPaidAtStart));
+
+          if (principalAtStart <= 0) {
+            break;
+          }
+
+          const interest = round2(principalAtStart * (loan.rate / 100));
+          const paid = Math.min(interest, interestPool);
+          interestPool = round2(interestPool - paid);
+          const unpaid = Math.max(0, round2(interest - paid));
+
+          let status = "scheduled";
+          if (unpaid <= 0) {
+            status = "paid";
+          } else if (dueDate < todayStr) {
+            status = "overdue";
+          } else if (dueDate === todayStr) {
+            status = "due-today";
+          } else {
+            status = "scheduled";
+          }
+
+          weeks.push({
+            weekNum: k,
+            weekStart,
+            dueDate,
+            principalAtStart,
+            interest,
+            paid: round2(paid),
+            unpaid,
+            status
+          });
+
+          if (dueDate > horizonDateStr) {
+            if (remainingPrincipal <= 0) {
+              break;
+            }
+            const hasUnpaid = weeks.some((w) => w.unpaid > 0);
+            if (loan.rate > 0 && hasUnpaid) {
+              break;
+            }
+            if (loan.rate === 0 && dueDate >= todayStr) {
+              break;
+            }
+          }
+
+          k++;
+        }
+
+        const overdueTotal = round2(
+          weeks.reduce((sum, w) => (w.dueDate < todayStr ? sum + w.unpaid : sum), 0)
+        );
+
+        const nextUnpaidWeek = weeks.find((w) => w.unpaid > 0) || null;
+
+        const effectiveNextWeek =
+          nextUnpaidWeek ||
+          (remainingPrincipal > 0
+            ? weeks.find((w) => w.dueDate >= todayStr) || weeks[weeks.length - 1] || null
+            : null);
+
+        const collectNow =
+          overdueTotal > 0
+            ? overdueTotal
+            : nextUnpaidWeek
+            ? nextUnpaidWeek.unpaid
+            : 0;
+
+        const unpaidInterestUpToToday = round2(
+          weeks.reduce((sum, w) => {
+            const isActiveByToday = w.weekStart < todayStr || (w.weekNum === 1 && todayStr <= loan.date);
+            return isActiveByToday ? sum + w.unpaid : sum;
+          }, 0)
+        );
+
+        const payoffToday = round2(remainingPrincipal + unpaidInterestUpToToday);
+
+        const allActiveWeeksPaid = weeks.every((w) => w.unpaid <= 0);
+        const isPaid = remainingPrincipal <= 0 && allActiveWeeksPaid;
+
+        let lastPaymentDate = loan.date;
+        for (const p of loan.ints) {
+          if (p.d > lastPaymentDate) lastPaymentDate = p.d;
+        }
+        for (const p of loan.prin) {
+          if (p.d > lastPaymentDate) lastPaymentDate = p.d;
+        }
+
+        return {
+          loan,
+          totalPrincipalPaid,
+          remainingPrincipal,
+          totalInterestPaid,
+          weeks,
+          overdueTotal,
+          nextUnpaidWeek,
+          effectiveNextWeek,
+          collectNow,
+          unpaidInterestUpToToday,
+          payoffToday,
+          isPaid,
+          lastPaymentDate
+        };
+      }
+
+      /* ========================================================================
+         APPLICATION STATE
+         ======================================================================== */
+      const todayInitial = getTodayStr();
+      const todayObj = parseDateLocal(todayInitial);
+
+      const state = {
+        loans: loadLoansFromStorage(),
+        activeTab: "collect",
+        dueByDate: addDays(todayInitial, 7),
+        receivedMode: "week",
+        receivedAnchorDate: todayInitial,
+        calYear: todayObj.getFullYear(),
+        calMonth: todayObj.getMonth(),
+        selectedCalDate: todayInitial,
+        openPayDrawerIds: new Set(),
+        openSchedDrawerIds: new Set(),
+        payFormDrafts: {},
+        confirmDeleteId: null,
+        confirmDeleteTimer: null,
+        backupMessage: "",
+        showReceivedBreakdown: false,
+        showNewLoanForm: false
+      };
+
+      /* ========================================================================
+         NEW LOAN FORM VISIBILITY TOGGLE
+         ======================================================================== */
+      function setNewLoanFormOpen(isOpen) {
+        state.showNewLoanForm = Boolean(isOpen);
+        const panel = document.getElementById("newLoanPanel");
+        const toggleBtn = document.getElementById("toggleNewLoanBtn");
+        const errBox = document.getElementById("newLoanError");
+
+        if (panel) panel.classList.toggle("hidden", !state.showNewLoanForm);
+        if (toggleBtn) {
+          toggleBtn.setAttribute("aria-expanded", state.showNewLoanForm ? "true" : "false");
+          toggleBtn.textContent = state.showNewLoanForm ? "Close" : "+ New loan";
+        }
+        if (!state.showNewLoanForm && errBox) {
+          errBox.innerHTML = "";
+        }
+        if (state.showNewLoanForm) {
+          const nameInput = document.getElementById("loanNameInput");
+          if (nameInput) nameInput.focus();
+        }
+      }
+
+      /* ========================================================================
+         THEME MANAGEMENT
+         ======================================================================== */
+      function initTheme() {
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === "light" || saved === "dark") {
+            document.documentElement.setAttribute("data-theme", saved);
+          }
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      function toggleTheme() {
+        const root = document.documentElement;
+        const current = root.getAttribute("data-theme");
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        let next = "dark";
+        if (current === "dark") {
+          next = "light";
+        } else if (current === "light") {
+          next = "dark";
+        } else {
+          next = prefersDark ? "light" : "dark";
+        }
+        root.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem(THEME_KEY, next);
+        } catch (e) {
+          // Ignore storage errors
+        }
+        showToast("Switched to " + next + " mode");
+      }
+
+      /* ========================================================================
+         TOAST NOTIFICATION
+         ======================================================================== */
+      let toastTimeout = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          el.classList.remove("show");
+        }, 2800);
+      }
+
+      /* ========================================================================
+         NEW LOAN FORM & LIVE PREVIEW
+         ======================================================================== */
+      function updateNewLoanPreview() {
+        const amtInput = document.getElementById("loanAmtInput");
+        const rateInput = document.getElementById("loanRateInput");
+        const dateInput = document.getElementById("loanDateInput");
+        const previewEl = document.getElementById("newLoanPreview");
+
+        const rawAmt = amtInput.value.trim();
+        const amt = Number(rawAmt);
+        const rate = Number(rateInput.value);
+        const dateStr = isValidDateStr(dateInput.value) ? dateInput.value : getTodayStr();
+
+        if (!rawAmt || isNaN(amt) || amt <= 0) {
+          previewEl.classList.add("hidden");
+          previewEl.textContent = "";
+          return;
+        }
+
+        const safeRate = !isNaN(rate) && rate >= 0 ? rate : 10;
+        const weeklyInterest = round2(amt * (safeRate / 100));
+        const firstDue = addDays(dateStr, 7);
+
+        previewEl.classList.remove("hidden");
+        previewEl.textContent =
+          "Collect " +
+          formatPeso(weeklyInterest) +
+          " interest every 7 days, first on " +
+          formatShortDayDate(firstDue) +
+          ". Principal " +
+          formatPeso(amt) +
+          " comes back whenever they can pay it.";
+      }
+
+      function handleNewLoanSubmit(e) {
+        e.preventDefault();
+        const nameInput = document.getElementById("loanNameInput");
+        const amtInput = document.getElementById("loanAmtInput");
+        const dateInput = document.getElementById("loanDateInput");
+        const rateInput = document.getElementById("loanRateInput");
+        const noteInput = document.getElementById("loanNoteInput");
+        const errBox = document.getElementById("newLoanError");
+
+        const name = nameInput.value.trim();
+        const amt = round2(Number(amtInput.value));
+        const date = dateInput.value;
+        const rate = round2(Number(rateInput.value));
+        const note = noteInput.value.trim();
+
+        const errors = [];
+        if (!name) errors.push("Please enter the borrower's name.");
+        if (isNaN(amt) || amt <= 0) errors.push("Amount lent must be greater than ₱0.");
+        if (!isValidDateStr(date)) errors.push("Please select a valid date lent.");
+        if (isNaN(rate) || rate < 0) errors.push("Interest rate cannot be negative.");
+
+        if (errors.length > 0) {
+          errBox.innerHTML = `<div class="error-banner">${esc(errors.join(" "))}</div>`;
+          return;
+        }
+
+        const newLoan = {
+          id: generateId(),
+          name,
+          amt,
+          rate,
+          date,
+          note,
+          ints: [],
+          prin: []
+        };
+
+        state.loans.push(newLoan);
+        saveLoansToStorage(state.loans);
+
+        nameInput.value = "";
+        amtInput.value = "";
+        dateInput.value = getTodayStr();
+        rateInput.value = "10";
+        noteInput.value = "";
+        errBox.innerHTML = "";
+        updateNewLoanPreview();
+        setNewLoanFormOpen(false);
+
+        state.activeTab = "collect";
+        renderAll();
+        showToast("Added loan for " + name);
+      }
+
+      /* ========================================================================
+         SUMMARY CARDS RENDERING
+         ======================================================================== */
+      function renderSummaryCards(todayStr) {
+        const calMonthEnd = formatDateStr(new Date(state.calYear, state.calMonth + 1, 0, 12, 0, 0));
+        const horizon = [state.dueByDate, calMonthEnd, addDays(todayStr, 35)].sort().pop();
+
+        const evaluations = state.loans.map((loan) => evaluateLoan(loan, todayStr, horizon));
+        const openEvals = evaluations.filter((ev) => !ev.isPaid);
+
+        // 1. Principal out
+        const principalOut = round2(
+          openEvals.reduce((sum, ev) => sum + ev.remainingPrincipal, 0)
+        );
+        document.getElementById("cardPrincipalOut").textContent = formatPeso(principalOut);
+
+        // 2. Interest due by chosen date
+        const dueByTotal = round2(
+          openEvals.reduce((sum, ev) => {
+            const loanDue = ev.weeks.reduce(
+              (wSum, w) => (w.dueDate <= state.dueByDate ? wSum + w.unpaid : wSum),
+              0
+            );
+            return sum + loanDue;
+          }, 0)
+        );
+        document.getElementById("cardDueByVal").textContent = formatPeso(dueByTotal);
+        document.getElementById("dueByDateInput").value = state.dueByDate;
+
+        // 3. Overdue
+        let overdueSum = 0;
+        let overdueBorrowers = 0;
+        for (const ev of openEvals) {
+          if (ev.overdueTotal > 0) {
+            overdueSum = round2(overdueSum + ev.overdueTotal);
+            overdueBorrowers++;
+          }
+        }
+        const overdueValEl = document.getElementById("cardOverdueVal");
+        overdueValEl.textContent = formatPeso(overdueSum);
+        overdueValEl.classList.toggle("overdue-val", overdueSum > 0);
+        document.getElementById("cardOverdueLabel").textContent = "Overdue (" + overdueBorrowers + ")";
+
+        // 4. Interest received
+        const recInput = document.getElementById("recDateInput");
+        const backWeekBtn = document.getElementById("recBackWeekBtn");
+        let receivedSum = 0;
+        let receivedSubText = "";
+        const matchingPayments = [];
+
+        if (state.receivedMode === "day") {
+          const targetDay = state.receivedAnchorDate;
+          for (const loan of state.loans) {
+            loan.ints.forEach((p, idx) => {
+              if (p.d === targetDay) {
+                receivedSum = round2(receivedSum + Number(p.a || 0));
+                matchingPayments.push({ loanId: loan.id, name: loan.name, d: p.d, a: p.a, idx });
+              }
+            });
+          }
+          receivedSubText = "Received on " + formatMedDate(targetDay) + " · details";
+          recInput.value = targetDay;
+          backWeekBtn.style.display = "inline-flex";
+        } else {
+          const weekStart = getSundayOfWeek(state.receivedAnchorDate);
+          const weekEnd = addDays(weekStart, 6);
+          for (const loan of state.loans) {
+            loan.ints.forEach((p, idx) => {
+              if (p.d >= weekStart && p.d <= weekEnd) {
+                receivedSum = round2(receivedSum + Number(p.a || 0));
+                matchingPayments.push({ loanId: loan.id, name: loan.name, d: p.d, a: p.a, idx });
+              }
+            });
+          }
+          receivedSubText =
+            "Received " + formatMonthDay(weekStart) + " to " + formatMonthDay(weekEnd) + " · details";
+          recInput.value = "";
+          backWeekBtn.style.display = "none";
+        }
+
+        document.getElementById("cardReceivedVal").textContent = formatPeso(receivedSum);
+        document.getElementById("cardReceivedSub").textContent = receivedSubText;
+
+        renderReceivedBreakdown(matchingPayments, receivedSum);
+
+        // Update tab counts
+        const paidCount = evaluations.length - openEvals.length;
+        document.getElementById("countCollect").textContent = openEvals.length ? "(" + openEvals.length + ")" : "";
+        document.getElementById("countPaid").textContent = paidCount ? "(" + paidCount + ")" : "";
+
+        return evaluations;
+      }
+
+      function renderReceivedBreakdown(payments, totalSum) {
+        const panel = document.getElementById("receivedBreakdownPanel");
+        if (!panel) return;
+        if (!state.showReceivedBreakdown) {
+          panel.classList.add("hidden");
+          panel.innerHTML = "";
+          return;
+        }
+
+        panel.classList.remove("hidden");
+        const periodLabel =
+          state.receivedMode === "day"
+            ? "on " + formatMedDate(state.receivedAnchorDate)
+            : "for " +
+              formatMonthDay(getSundayOfWeek(state.receivedAnchorDate)) +
+              " to " +
+              formatMonthDay(addDays(getSundayOfWeek(state.receivedAnchorDate), 6));
+
+        const sorted = [...payments].sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
+        const rowsHtml =
+          sorted.length === 0
+            ? `<div style="font-size:0.86rem; color:var(--text-muted);">No interest payments recorded ${esc(periodLabel)}.</div>`
+            : `<div class="payment-history-list">${sorted
+                .map(
+                  (item) => `
+                <div class="payment-item">
+                  <div class="payment-item-info">
+                    <span class="badge badge-paid">Interest</span>
+                    <strong>${esc(item.name)}</strong>
+                    <strong class="num">${formatPeso(item.a)}</strong>
+                    <span style="color:var(--text-muted);">dated ${esc(formatMedDate(item.d))}</span>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-action="open-loan-payments" data-id="${esc(item.loanId)}">
+                    Edit payment
+                  </button>
+                </div>
+              `
+                )
+                .join("")}</div>`;
+
+        panel.innerHTML = `
+          <div class="breakdown-header">
+            <div>
+              <strong>Interest received ${esc(periodLabel)}: <span class="num">${formatPeso(totalSum)}</span></strong>
+              <div style="font-size:0.8rem; color:var(--text-muted);">
+                Counts interest payments (from both open &amp; paid loans) whose <strong>Date paid</strong> falls in this period.
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm" data-action="close-breakdown">Close</button>
+          </div>
+          ${rowsHtml}
+        `;
+      }
+
+      /* ========================================================================
+         TAB 1: TO COLLECT
+         ======================================================================== */
+      function renderCollectTab(evaluations, todayStr) {
+        const openEvals = evaluations.filter((ev) => !ev.isPaid);
+
+        if (openEvals.length === 0) {
+          return `
+            <div class="empty-state">
+              <h3>No open loans to collect</h3>
+              <p>Tap <strong>+ New loan</strong> at the top to add a loan.</p>
+            </div>
+          `;
+        }
+
+        // Group open loans by their next unpaid interest due date, soonest first
+        const groupMap = new Map();
+        for (const ev of openEvals) {
+          const nextWeek = ev.effectiveNextWeek;
+          const groupKey = nextWeek ? nextWeek.dueDate : addDays(ev.loan.date, 7);
+          if (!groupMap.has(groupKey)) {
+            groupMap.set(groupKey, []);
+          }
+          groupMap.get(groupKey).push(ev);
+        }
+
+        const sortedDates = Array.from(groupMap.keys()).sort();
+        let html = "";
+
+        for (const dueDate of sortedDates) {
+          const items = groupMap.get(dueDate);
+          items.sort((a, b) => b.collectNow - a.collectNow || a.loan.name.localeCompare(b.loan.name));
+
+          const groupTotal = round2(items.reduce((sum, ev) => sum + ev.collectNow, 0));
+          const rel = describeRelativeDays(dueDate, todayStr);
+
+          html += `
+            <section class="date-group">
+              <div class="group-header">
+                <div class="group-header-left">
+                  <span class="group-date">${esc(formatShortDayDate(dueDate))}</span>
+                  <span class="group-rel ${rel.cls}">${esc(rel.text)}</span>
+                </div>
+                <span class="group-total num">${formatPeso(groupTotal)}</span>
+              </div>
+              <div class="loan-list">
+                ${items.map((ev) => renderLoanCard(ev, todayStr, false)).join("")}
+              </div>
+            </section>
+          `;
+        }
+
+        return html;
+      }
+
+      function renderLoanCard(ev, todayStr, isPaidTab) {
+        const loan = ev.loan;
+        const id = loan.id;
+        const nextWeek = ev.effectiveNextWeek;
+        const weeklyInterestNow = round2(ev.remainingPrincipal * (loan.rate / 100));
+
+        let cardStatusCls = "";
+        let badgeHtml = "";
+        if (isPaidTab || ev.isPaid) {
+          cardStatusCls = "is-paid";
+          badgeHtml = `<span class="badge badge-paid">Paid</span>`;
+        } else if (ev.overdueTotal > 0) {
+          cardStatusCls = "is-overdue";
+          badgeHtml = `<span class="badge badge-overdue">Overdue</span>`;
+        } else if (nextWeek && nextWeek.dueDate === todayStr) {
+          cardStatusCls = "is-due-today";
+          badgeHtml = `<span class="badge badge-today">Due today</span>`;
+        } else {
+          badgeHtml = `<span class="badge badge-scheduled">Scheduled</span>`;
+        }
+
+        const isPayOpen = state.openPayDrawerIds.has(id);
+        const isSchedOpen = state.openSchedDrawerIds.has(id);
+        const isDeleteConfirm = state.confirmDeleteId === id;
+
+        if (!state.payFormDrafts[id]) {
+          state.payFormDrafts[id] = {
+            type: "interest",
+            amount: ev.collectNow > 0 ? String(ev.collectNow) : "",
+            date: todayStr
+          };
+        }
+        const draft = state.payFormDrafts[id];
+
+        const nextLineText = nextWeek
+          ? `Next interest due ${formatShortDayDate(nextWeek.dueDate)} · ${describeRelativeDays(nextWeek.dueDate, todayStr).text.toLowerCase()}`
+          : "All scheduled weeks settled";
+
+        const rightColHtml = isPaidTab
+          ? `
+            <div class="loan-collect-box">
+              <div class="collect-amount num" style="color:var(--accent-text);">${formatPeso(ev.totalInterestPaid)}</div>
+              <div class="collect-label">interest earned</div>
+            </div>
+          `
+          : `
+            <div class="loan-collect-box">
+              <div class="collect-amount num ${ev.overdueTotal > 0 ? "overdue" : ""}">${formatPeso(ev.collectNow)}</div>
+              <div class="collect-label">interest due</div>
+            </div>
+          `;
+
+        const detailsLinesHtml = isPaidTab
+          ? `
+            <div class="loan-details-lines">
+              <div>Principal repaid: <strong class="num">${formatPeso(loan.amt)}</strong> · Last payment ${esc(formatMedDate(ev.lastPaymentDate))}</div>
+            </div>
+          `
+          : `
+            <div class="loan-details-lines">
+              <div>${esc(nextLineText)}</div>
+              <div>Principal still out: <span class="num">${formatPeso(ev.remainingPrincipal)}</span> · pay off today: <span class="num">${formatPeso(ev.payoffToday)}</span></div>
+            </div>
+          `;
+
+        return `
+          <article class="loan-card ${cardStatusCls}" data-loan-id="${esc(id)}">
+            <div class="loan-top">
+              <div class="loan-identity">
+                <div class="loan-name-row">
+                  <h3 class="loan-name">${esc(loan.name)}</h3>
+                  ${badgeHtml}
+                </div>
+                <div class="loan-meta num">
+                  ${formatPeso(loan.amt)} lent ${esc(formatMedDate(loan.date))} · ${loan.rate}% = ${formatPeso(isPaidTab ? round2(loan.amt * (loan.rate / 100)) : weeklyInterestNow)}/wk
+                </div>
+                ${loan.note ? `<div class="loan-note">${esc(loan.note)}</div>` : ""}
+              </div>
+              ${rightColHtml}
+            </div>
+
+            ${detailsLinesHtml}
+
+            <div class="loan-actions">
+              ${
+                !isPaidTab
+                  ? `
+                    <button type="button" class="btn btn-sm ${isPayOpen ? "btn-soft" : ""}" data-action="toggle-pay" data-id="${esc(id)}">
+                      ${isPayOpen ? "Hide payment" : "Record payment"}
+                    </button>
+                    <button type="button" class="btn btn-soft btn-sm" data-action="paid-in-full" data-id="${esc(id)}">
+                      Paid in full (${formatPeso(ev.payoffToday)})
+                    </button>
+                  `
+                  : `
+                    <button type="button" class="btn btn-sm ${isPayOpen ? "btn-soft" : ""}" data-action="toggle-pay" data-id="${esc(id)}">
+                      ${isPayOpen ? "Hide payments" : "Payments (" + (loan.ints.length + loan.prin.length) + ")"}
+                    </button>
+                  `
+              }
+              <button type="button" class="btn btn-sm ${isSchedOpen ? "btn-soft" : ""}" data-action="toggle-sched" data-id="${esc(id)}">
+                ${isSchedOpen ? "Hide schedule" : "Weekly schedule"}
+              </button>
+              <button type="button" class="btn btn-sm ${isDeleteConfirm ? "btn-danger-solid" : "btn-danger"}" data-action="delete-loan" data-id="${esc(id)}">
+                ${isDeleteConfirm ? "Tap again to delete" : "Delete"}
+              </button>
+            </div>
+
+            ${isPayOpen ? renderPaymentDrawer(ev, draft, todayStr, isPaidTab) : ""}
+            ${isSchedOpen ? renderScheduleDrawer(ev) : ""}
+          </article>
+        `;
+      }
+
+      function renderPaymentDrawer(ev, draft, todayStr, isPaidTab) {
+        const loan = ev.loan;
+        const id = loan.id;
+
+        const combinedPayments = [
+          ...loan.ints.map((p, idx) => ({ type: "interest", d: p.d, a: p.a, idx })),
+          ...loan.prin.map((p, idx) => ({ type: "principal", d: p.d, a: p.a, idx }))
+        ].sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
+
+        const historyHtml =
+          combinedPayments.length === 0
+            ? `<div style="font-size:0.84rem; color:var(--text-muted); margin-top:8px;">No payments recorded yet.</div>`
+            : `
+              <div class="payment-history-list">
+                ${combinedPayments
+                  .map(
+                    (p) => `
+                    <div class="payment-item">
+                      <div class="payment-item-info">
+                        <span class="badge ${p.type === "interest" ? "badge-paid" : "badge-scheduled"}">
+                          ${p.type === "interest" ? "Interest" : "Principal"}
+                        </span>
+                        <strong class="num">${formatPeso(p.a)}</strong>
+                        <span style="color:var(--text-muted);">on ${esc(formatMedDate(p.d))}</span>
+                      </div>
+                      <button
+                        type="button"
+                        class="btn btn-danger btn-sm"
+                        data-action="remove-payment"
+                        data-id="${esc(id)}"
+                        data-ptype="${p.type}"
+                        data-pidx="${p.idx}"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  `
+                  )
+                  .join("")}
+              </div>
+            `;
+
+        const formHtml = isPaidTab
+          ? ""
+          : `
+            <h4 class="drawer-title">Record a payment</h4>
+            <div class="pay-form-row" data-pay-form="${esc(id)}">
+              <div class="field">
+                <label>Type</label>
+                <select class="select" data-field="type" data-id="${esc(id)}">
+                  <option value="interest" ${draft.type === "interest" ? "selected" : ""}>Interest</option>
+                  <option value="principal" ${draft.type === "principal" ? "selected" : ""}>Principal</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Amount (₱)</label>
+                <input
+                  class="input num"
+                  type="number"
+                  inputmode="decimal"
+                  min="0.01"
+                  step="any"
+                  data-field="amount"
+                  data-id="${esc(id)}"
+                  value="${esc(draft.amount)}"
+                />
+              </div>
+              <div class="field">
+                <label>Date paid</label>
+                <input
+                  class="input"
+                  type="date"
+                  data-field="date"
+                  data-id="${esc(id)}"
+                  value="${esc(draft.date || todayStr)}"
+                />
+              </div>
+              <div>
+                <button type="button" class="btn btn-primary" data-action="save-payment" data-id="${esc(id)}">
+                  Save
+                </button>
+              </div>
+            </div>
+          `;
+
+        return `
+          <div class="card-drawer">
+            ${formHtml}
+            <h4 class="drawer-title" style="margin-top:${isPaidTab ? "0" : "12px"};">Recorded payments (${combinedPayments.length})</h4>
+            ${historyHtml}
+          </div>
+        `;
+      }
+
+      function renderScheduleDrawer(ev) {
+        const weeks = ev.weeks;
+        if (weeks.length === 0) {
+          return `<div class="card-drawer"><div style="color:var(--text-muted); font-size:0.86rem;">No weekly schedule generated.</div></div>`;
+        }
+
+        const rows = weeks
+          .map((w) => {
+            let statusBadge = "";
+            if (w.status === "paid") {
+              statusBadge = `<span class="badge badge-paid">Paid</span>`;
+            } else if (w.status === "overdue") {
+              statusBadge = `<span class="badge badge-overdue">Overdue</span>`;
+            } else if (w.status === "due-today") {
+              statusBadge = `<span class="badge badge-today">Due today</span>`;
+            } else {
+              statusBadge = `<span class="badge badge-scheduled">Scheduled</span>`;
+            }
+
+            return `
+              <tr>
+                <td class="num">Wk ${w.weekNum}</td>
+                <td>${esc(formatMedDate(w.dueDate))}</td>
+                <td class="num">${formatPeso(w.principalAtStart)}</td>
+                <td class="num">${formatPeso(w.interest)}</td>
+                <td class="num">${formatPeso(w.paid)}</td>
+                <td class="num"><strong>${formatPeso(w.unpaid)}</strong></td>
+                <td>${statusBadge}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        return `
+          <div class="card-drawer">
+            <h4 class="drawer-title">Weekly interest schedule (oldest unpaid paid first)</h4>
+            <div class="schedule-table-wrap">
+              <table class="schedule-table">
+                <thead>
+                  <tr>
+                    <th>Week</th>
+                    <th>Due date</th>
+                    <th>Principal</th>
+                    <th>Interest</th>
+                    <th>Paid</th>
+                    <th>Amount left</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      /* ========================================================================
+         TAB 2: CALENDAR
+         ======================================================================== */
+      function renderCalendarTab(todayStr) {
+        const year = state.calYear;
+        const month = state.calMonth;
+        const monthTitle = FULL_MONTHS[month] + " " + year;
+
+        const firstOfMonth = new Date(year, month, 1, 12, 0, 0);
+        const lastOfMonth = new Date(year, month + 1, 0, 12, 0, 0);
+        const monthStartStr = formatDateStr(firstOfMonth);
+        const monthEndStr = formatDateStr(lastOfMonth);
+
+        const startDayOfWeek = firstOfMonth.getDay();
+        const gridStartStr = addDays(monthStartStr, -startDayOfWeek);
+        const totalCells = Math.ceil((startDayOfWeek + lastOfMonth.getDate()) / 7) * 7;
+        const gridEndStr = addDays(gridStartStr, totalCells - 1);
+
+        const horizon = [gridEndStr, state.selectedCalDate, addDays(todayStr, 14)].sort().pop();
+        const calEvals = state.loans.map((loan) => evaluateLoan(loan, todayStr, horizon));
+
+        const eventsByDate = new Map();
+        let monthUnpaidTotal = 0;
+
+        for (const ev of calEvals) {
+          for (const w of ev.weeks) {
+            if (!eventsByDate.has(w.dueDate)) {
+              eventsByDate.set(w.dueDate, []);
+            }
+            eventsByDate.get(w.dueDate).push({
+              loanId: ev.loan.id,
+              name: ev.loan.name,
+              weekNum: w.weekNum,
+              dueDate: w.dueDate,
+              interest: w.interest,
+              paid: w.paid,
+              unpaid: w.unpaid,
+              status: w.status,
+              earliestUnpaidWeekNum: ev.nextUnpaidWeek ? ev.nextUnpaidWeek.weekNum : null
+            });
+
+            if (w.dueDate >= monthStartStr && w.dueDate <= monthEndStr && w.unpaid > 0) {
+              monthUnpaidTotal = round2(monthUnpaidTotal + w.unpaid);
+            }
+          }
+        }
+
+        let monthReceivedTotal = 0;
+        for (const loan of state.loans) {
+          for (const p of loan.ints) {
+            if (p.d >= monthStartStr && p.d <= monthEndStr) {
+              monthReceivedTotal = round2(monthReceivedTotal + Number(p.a || 0));
+            }
+          }
+        }
+
+        let cellsHtml = "";
+        for (let i = 0; i < totalCells; i++) {
+          const cellDate = addDays(gridStartStr, i);
+          const cellObj = parseDateLocal(cellDate);
+          const isOtherMonth = cellObj.getMonth() !== month;
+          const isToday = cellDate === todayStr;
+          const isSelected = cellDate === state.selectedCalDate;
+          const dayEvents = eventsByDate.get(cellDate) || [];
+
+          const chipsHtml = dayEvents
+            .map((item) => {
+              const chipAmt = item.status === "paid" ? item.interest : item.unpaid;
+              const chipCls =
+                item.status === "paid"
+                  ? "paid"
+                  : item.status === "overdue"
+                  ? "late"
+                  : item.status === "due-today"
+                  ? "due-today"
+                  : "scheduled";
+              return `<span class="cal-chip ${chipCls}" title="${esc(item.name)}: ${formatPeso(chipAmt)}">${esc(item.name)} ${formatPeso(chipAmt)}</span>`;
+            })
+            .join("");
+
+          cellsHtml += `
+            <button
+              type="button"
+              class="cal-cell ${isOtherMonth ? "other-month" : ""} ${isToday ? "is-today" : ""} ${isSelected ? "is-selected" : ""}"
+              data-action="select-cal-day"
+              data-date="${cellDate}"
+            >
+              <span class="cal-day-num num">${cellObj.getDate()}</span>
+              ${chipsHtml}
+            </button>
+          `;
+        }
+
+        const selDate = state.selectedCalDate;
+        const selEvents = eventsByDate.get(selDate) || [];
+
+        const detailRowsHtml =
+          selEvents.length === 0
+            ? `<div style="color:var(--text-muted); font-size:0.88rem; margin-top:8px;">No weekly interest due on this date.</div>`
+            : selEvents
+                .map((item) => {
+                  const isPaid = item.status === "paid";
+                  const canMarkPaid = !isPaid && item.earliestUnpaidWeekNum === item.weekNum;
+                  const statusBadge =
+                    item.status === "paid"
+                      ? `<span class="badge badge-paid">Paid</span>`
+                      : item.status === "overdue"
+                      ? `<span class="badge badge-overdue">Late</span>`
+                      : item.status === "due-today"
+                      ? `<span class="badge badge-today">Due today</span>`
+                      : `<span class="badge badge-scheduled">Scheduled</span>`;
+
+                  return `
+                    <div class="day-detail-row">
+                      <div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                          <strong>${esc(item.name)}</strong>
+                          <span style="font-size:0.82rem; color:var(--text-muted);">Week ${item.weekNum}</span>
+                          ${statusBadge}
+                        </div>
+                        <div style="font-size:0.86rem; color:var(--text-muted); margin-top:3px;" class="num">
+                          ${
+                            isPaid
+                              ? `Paid in full (${formatPeso(item.interest)})`
+                              : `Still unpaid: <strong>${formatPeso(item.unpaid)}</strong> of ${formatPeso(item.interest)}`
+                          }
+                        </div>
+                      </div>
+                      <div>
+                        ${
+                          isPaid
+                            ? ""
+                            : canMarkPaid
+                            ? `<button
+                                type="button"
+                                class="btn btn-primary btn-sm"
+                                data-action="cal-mark-paid"
+                                data-id="${esc(item.loanId)}"
+                                data-amount="${item.unpaid}"
+                              >
+                                Mark paid (${formatPeso(item.unpaid)})
+                              </button>`
+                            : `<span style="font-size:0.78rem; color:var(--text-muted);">Pay Week ${item.earliestUnpaidWeekNum} first</span>`
+                        }
+                      </div>
+                    </div>
+                  `;
+                })
+                .join("");
+
+        return `
+          <section class="calendar-card">
+            <div class="cal-header">
+              <h2 class="cal-month-title">${esc(monthTitle)}</h2>
+              <div class="cal-nav">
+                <button type="button" class="btn btn-sm" data-action="cal-prev">◀ Prev</button>
+                <button type="button" class="btn btn-sm" data-action="cal-today">Today</button>
+                <button type="button" class="btn btn-sm" data-action="cal-next">Next ▶</button>
+              </div>
+            </div>
+
+            <div class="cal-totals">
+              <div class="cal-total-box">
+                <div class="stat-item-label">Still to collect (${esc(SHORT_MONTHS[month])})</div>
+                <div class="stat-item-val num">${formatPeso(monthUnpaidTotal)}</div>
+              </div>
+              <div class="cal-total-box">
+                <div class="stat-item-label">Interest received (${esc(SHORT_MONTHS[month])})</div>
+                <div class="stat-item-val num" style="color:var(--accent-text);">${formatPeso(monthReceivedTotal)}</div>
+              </div>
+            </div>
+
+            <div class="cal-weekdays">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div class="cal-grid">
+              ${cellsHtml}
+            </div>
+          </section>
+
+          <section class="day-details-card">
+            <h3 style="margin:0; font-size:1rem;">${esc(formatFullDate(selDate))}</h3>
+            ${detailRowsHtml}
+          </section>
+        `;
+      }
+
+      /* ========================================================================
+         TAB 3: PAID LOANS
+         ======================================================================== */
+      function renderPaidTab(evaluations, todayStr) {
+        const paidEvals = evaluations
+          .filter((ev) => ev.isPaid)
+          .sort((a, b) => (a.lastPaymentDate < b.lastPaymentDate ? 1 : a.lastPaymentDate > b.lastPaymentDate ? -1 : 0));
+
+        if (paidEvals.length === 0) {
+          return `
+            <div class="empty-state">
+              <h3>No fully paid loans yet</h3>
+              <p>When a borrower returns all principal and pays all interest due up to that week, their loan moves here automatically.</p>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="loan-list">
+            ${paidEvals.map((ev) => renderLoanCard(ev, todayStr, true)).join("")}
+          </div>
+        `;
+      }
+
+      /* ========================================================================
+         TAB 4: BACKUP & MATH EXPLANATION
+         ======================================================================== */
+      function renderBackupTab() {
+        const jsonText = JSON.stringify(state.loans, null, 2);
+
+        return `
+          <section class="backup-card">
+            <h2 class="panel-title">Backup &amp; Restore</h2>
+            <p style="margin:0 0 10px; font-size:0.9rem; color:var(--text-muted);">
+              All data is saved automatically in this browser. Copy the JSON below to keep a safe backup, or paste a backup and restore it.
+            </p>
+            <textarea class="textarea" id="backupJsonArea" spellcheck="false" aria-label="JSON backup data">${esc(jsonText)}</textarea>
+            ${state.backupMessage ? `<div class="error-banner">${esc(state.backupMessage)}</div>` : ""}
+            <div class="backup-actions">
+              <button type="button" class="btn btn-primary" data-action="copy-backup">Copy backup</button>
+              <button type="button" class="btn" data-action="restore-backup">Restore from text</button>
+            </div>
+          </section>
+
+          <section class="backup-card">
+            <h2 class="panel-title">How the interest math works</h2>
+            <ul class="math-guide">
+              <li><strong>Weekly cycle:</strong> Interest is calculated every 7 days from the date lent (Week 1 is due 7 days after lending, Week 2 after 14 days, and so on).</li>
+              <li><strong>Principal-only reduction:</strong> Borrowers pay interest each week while the principal stays out. Partial principal payments lower the weekly interest starting from the <em>next</em> week onward.</li>
+              <li><strong>Mid-week payoff:</strong> If principal is paid back in the middle of a week, that full week's interest still counts.</li>
+              <li><strong>Oldest week first:</strong> Interest payments always apply to the earliest unpaid week first, leaving any remaining balance on that week.</li>
+              <li><strong>No compounding penalties:</strong> Late weeks do not add extra fees; unpaid interest simply remains overdue until settled.</li>
+            </ul>
+          </section>
+        `;
+      }
+
+      /* ========================================================================
+         MAIN RENDER ORCHESTRATOR
+         ======================================================================== */
+      function renderAll() {
+        const todayStr = getTodayStr();
+        const evaluations = renderSummaryCards(todayStr);
+
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          const isActive = btn.getAttribute("data-tab") === state.activeTab;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-selected", isActive ? "true" : "false");
+        });
+
+        const mainEl = document.getElementById("tabContent");
+        if (state.activeTab === "collect") {
+          mainEl.innerHTML = renderCollectTab(evaluations, todayStr);
+        } else if (state.activeTab === "calendar") {
+          mainEl.innerHTML = renderCalendarTab(todayStr);
+        } else if (state.activeTab === "paid") {
+          mainEl.innerHTML = renderPaidTab(evaluations, todayStr);
+        } else if (state.activeTab === "backup") {
+          mainEl.innerHTML = renderBackupTab();
+        }
+      }
+
+      /* ========================================================================
+         LOAN ACTIONS (Payments, Paid in Full, Delete, Calendar Mark Paid, Backup)
+         ======================================================================== */
+      function findLoanById(id) {
+        return state.loans.find((l) => l.id === id) || null;
+      }
+
+      function handleSavePayment(loanId) {
+        const loan = findLoanById(loanId);
+        if (!loan) return;
+
+        const container = document.querySelector(`[data-pay-form="${CSS.escape(loanId)}"]`);
+        if (!container) return;
+
+        const typeEl = container.querySelector('[data-field="type"]');
+        const amtEl = container.querySelector('[data-field="amount"]');
+        const dateEl = container.querySelector('[data-field="date"]');
+
+        const pType = typeEl ? typeEl.value : "interest";
+        const amount = round2(Number(amtEl ? amtEl.value : 0));
+        const paidDate = dateEl && isValidDateStr(dateEl.value) ? dateEl.value : getTodayStr();
+
+        if (isNaN(amount) || amount <= 0) {
+          showToast("Enter a payment amount greater than ₱0.");
+          return;
+        }
+
+        if (pType === "principal") {
+          const totalPrinPaid = round2(loan.prin.reduce((s, p) => s + p.a, 0));
+          const remPrin = Math.max(0, round2(loan.amt - totalPrinPaid));
+          if (amount > remPrin + 0.009) {
+            showToast("Principal payment cannot exceed remaining principal (" + formatPeso(remPrin) + ").");
+            return;
+          }
+          loan.prin.push({ d: paidDate, a: amount });
+        } else {
+          loan.ints.push({ d: paidDate, a: amount });
+        }
+
+        saveLoansToStorage(state.loans);
+
+        const todayStr = getTodayStr();
+        const updatedEval = evaluateLoan(loan, todayStr, addDays(todayStr, 35));
+        state.payFormDrafts[loanId] = {
+          type: "interest",
+          amount: updatedEval.collectNow > 0 ? String(updatedEval.collectNow) : "",
+          date: todayStr
+        };
+
+        renderAll();
+        showToast("Recorded " + formatPeso(amount) + " " + pType + " payment");
+      }
+
+      function handlePaidInFull(loanId) {
+        const loan = findLoanById(loanId);
+        if (!loan) return;
+
+        const todayStr = getTodayStr();
+        const ev = evaluateLoan(loan, todayStr, addDays(todayStr, 35));
+
+        if (ev.unpaidInterestUpToToday > 0) {
+          loan.ints.push({ d: todayStr, a: ev.unpaidInterestUpToToday });
+        }
+        if (ev.remainingPrincipal > 0) {
+          loan.prin.push({ d: todayStr, a: ev.remainingPrincipal });
+        }
+
+        saveLoansToStorage(state.loans);
+        state.openPayDrawerIds.delete(loanId);
+        delete state.payFormDrafts[loanId];
+
+        renderAll();
+        showToast(loan.name + " marked paid in full!");
+      }
+
+      function handleRemovePayment(loanId, pType, pIdx) {
+        const loan = findLoanById(loanId);
+        if (!loan) return;
+
+        const idx = Number(pIdx);
+        if (pType === "interest" && idx >= 0 && idx < loan.ints.length) {
+          loan.ints.splice(idx, 1);
+        } else if (pType === "principal" && idx >= 0 && idx < loan.prin.length) {
+          loan.prin.splice(idx, 1);
+        } else {
+          return;
+        }
+
+        saveLoansToStorage(state.loans);
+        const todayStr = getTodayStr();
+        const updatedEval = evaluateLoan(loan, todayStr, addDays(todayStr, 35));
+        state.payFormDrafts[loanId] = {
+          type: "interest",
+          amount: updatedEval.collectNow > 0 ? String(updatedEval.collectNow) : "",
+          date: todayStr
+        };
+
+        renderAll();
+        showToast("Payment removed");
+      }
+
+      function handleDeleteLoan(loanId) {
+        if (state.confirmDeleteId !== loanId) {
+          state.confirmDeleteId = loanId;
+          if (state.confirmDeleteTimer) clearTimeout(state.confirmDeleteTimer);
+          state.confirmDeleteTimer = setTimeout(() => {
+            state.confirmDeleteId = null;
+            renderAll();
+          }, 4000);
+          renderAll();
+          return;
+        }
+
+        if (state.confirmDeleteTimer) clearTimeout(state.confirmDeleteTimer);
+        state.confirmDeleteId = null;
+        state.loans = state.loans.filter((l) => l.id !== loanId);
+        state.openPayDrawerIds.delete(loanId);
+        state.openSchedDrawerIds.delete(loanId);
+        delete state.payFormDrafts[loanId];
+
+        saveLoansToStorage(state.loans);
+        renderAll();
+        showToast("Loan deleted");
+      }
+
+      function handleCalendarMarkPaid(loanId, amount) {
+        const loan = findLoanById(loanId);
+        if (!loan) return;
+        const amt = round2(Number(amount));
+        if (isNaN(amt) || amt <= 0) return;
+
+        const todayStr = getTodayStr();
+        loan.ints.push({ d: todayStr, a: amt });
+        saveLoansToStorage(state.loans);
+
+        renderAll();
+        showToast("Marked " + formatPeso(amt) + " paid today for " + loan.name);
+      }
+
+      function handleCopyBackup() {
+        const area = document.getElementById("backupJsonArea");
+        if (!area) return;
+        area.select();
+        area.setSelectionRange(0, area.value.length);
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (e) {
+          ok = false;
+        }
+        if (ok) {
+          showToast("Backup JSON copied to clipboard");
+        } else {
+          showToast("Select the text box and copy manually");
+        }
+      }
+
+      function handleRestoreBackup() {
+        const area = document.getElementById("backupJsonArea");
+        if (!area) return;
+        const raw = area.value.trim();
+        if (!raw) {
+          state.backupMessage = "Paste valid JSON backup data before restoring.";
+          renderAll();
+          return;
+        }
+
+        try {
+          const parsed = JSON.parse(raw);
+          const list = Array.isArray(parsed) ? parsed : parsed && Array.isArray(parsed.loans) ? parsed.loans : null;
+          if (!list) {
+            throw new Error("Backup must be a JSON array of loans.");
+          }
+
+          for (let i = 0; i < list.length; i++) {
+            const item = list[i];
+            if (!item || typeof item !== "object") {
+              throw new Error("Item #" + (i + 1) + " is not a valid loan object.");
+            }
+            if (typeof item.name !== "string" || !item.name.trim()) {
+              throw new Error("Item #" + (i + 1) + " is missing a valid borrower name.");
+            }
+            if (typeof item.amt !== "number" || isNaN(item.amt) || item.amt <= 0) {
+              throw new Error("Item #" + (i + 1) + " has an invalid principal amount.");
+            }
+            if (typeof item.rate !== "number" || isNaN(item.rate) || item.rate < 0) {
+              throw new Error("Item #" + (i + 1) + " has an invalid interest rate.");
+            }
+            if (!isValidDateStr(item.date)) {
+              throw new Error("Item #" + (i + 1) + " has an invalid date (expected YYYY-MM-DD).");
+            }
+            if (item.ints !== undefined && !Array.isArray(item.ints)) {
+              throw new Error("Item #" + (i + 1) + " has an invalid interest payments list.");
+            }
+            if (item.prin !== undefined && !Array.isArray(item.prin)) {
+              throw new Error("Item #" + (i + 1) + " has an invalid principal payments list.");
+            }
+          }
+
+          state.loans = sanitizeLoansArray(list);
+          saveLoansToStorage(state.loans);
+          state.backupMessage = "";
+          state.openPayDrawerIds.clear();
+          state.openSchedDrawerIds.clear();
+          state.payFormDrafts = {};
+          renderAll();
+          showToast("Restored " + state.loans.length + " loan(s) from backup");
+        } catch (err) {
+          state.backupMessage = "Restore failed: " + (err && err.message ? err.message : "Invalid JSON");
+          renderAll();
+        }
+      }
+
+      /* ========================================================================
+         EVENT LISTENERS & INITIALIZATION
+         ======================================================================== */
+      function bindEvents() {
+        document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
+
+        // Collapsible New Loan toggle & cancel
+        document.getElementById("toggleNewLoanBtn").addEventListener("click", () => {
+          setNewLoanFormOpen(!state.showNewLoanForm);
+        });
+        document.getElementById("cancelNewLoanBtn").addEventListener("click", () => {
+          setNewLoanFormOpen(false);
+        });
+
+        // New loan form inputs & submit
+        document.getElementById("loanAmtInput").addEventListener("input", updateNewLoanPreview);
+        document.getElementById("loanRateInput").addEventListener("input", updateNewLoanPreview);
+        document.getElementById("loanDateInput").addEventListener("change", updateNewLoanPreview);
+        document.getElementById("newLoanForm").addEventListener("submit", handleNewLoanSubmit);
+
+        // Card 2: Interest due by controls
+        document.getElementById("dueByPrevBtn").addEventListener("click", () => {
+          state.dueByDate = addDays(state.dueByDate, -7);
+          renderAll();
+        });
+        document.getElementById("dueByNextBtn").addEventListener("click", () => {
+          state.dueByDate = addDays(state.dueByDate, 7);
+          renderAll();
+        });
+        document.getElementById("dueByDateInput").addEventListener("change", (e) => {
+          if (isValidDateStr(e.target.value)) {
+            state.dueByDate = e.target.value;
+            renderAll();
+          }
+        });
+
+        // Card 4: Interest received controls & breakdown toggle
+        const breakdownTrigger = document.getElementById("receivedBreakdownToggle");
+        breakdownTrigger.addEventListener("click", () => {
+          state.showReceivedBreakdown = !state.showReceivedBreakdown;
+          renderAll();
+        });
+        breakdownTrigger.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            state.showReceivedBreakdown = !state.showReceivedBreakdown;
+            renderAll();
+          }
+        });
+
+        document.getElementById("receivedBreakdownPanel").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-action]");
+          if (!btn) return;
+          const action = btn.getAttribute("data-action");
+          if (action === "close-breakdown") {
+            state.showReceivedBreakdown = false;
+            renderAll();
+          } else if (action === "open-loan-payments") {
+            const id = btn.getAttribute("data-id");
+            const loan = findLoanById(id);
+            if (!loan) return;
+            const todayStr = getTodayStr();
+            const ev = evaluateLoan(loan, todayStr, addDays(todayStr, 35));
+            state.activeTab = ev.isPaid ? "paid" : "collect";
+            state.openPayDrawerIds.add(id);
+            renderAll();
+            const cardEl = document.querySelector(`[data-loan-id="${CSS.escape(id)}"]`);
+            if (cardEl) cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        });
+
+        document.getElementById("recPrevBtn").addEventListener("click", () => {
+          if (state.receivedMode === "day") {
+            state.receivedAnchorDate = addDays(state.receivedAnchorDate, -1);
+          } else {
+            state.receivedAnchorDate = addDays(state.receivedAnchorDate, -7);
+          }
+          renderAll();
+        });
+        document.getElementById("recNextBtn").addEventListener("click", () => {
+          if (state.receivedMode === "day") {
+            state.receivedAnchorDate = addDays(state.receivedAnchorDate, 1);
+          } else {
+            state.receivedAnchorDate = addDays(state.receivedAnchorDate, 7);
+          }
+          renderAll();
+        });
+        document.getElementById("recDateInput").addEventListener("change", (e) => {
+          if (isValidDateStr(e.target.value)) {
+            state.receivedMode = "day";
+            state.receivedAnchorDate = e.target.value;
+          } else {
+            state.receivedMode = "week";
+            state.receivedAnchorDate = getTodayStr();
+          }
+          renderAll();
+        });
+        document.getElementById("recBackWeekBtn").addEventListener("click", () => {
+          state.receivedMode = "week";
+          state.receivedAnchorDate = getTodayStr();
+          renderAll();
+        });
+
+        // Navigation Tabs
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.activeTab = btn.getAttribute("data-tab");
+            state.backupMessage = "";
+            renderAll();
+          });
+        });
+
+        // Delegated clicks inside #tabContent
+        const tabContent = document.getElementById("tabContent");
+        tabContent.addEventListener("click", (e) => {
+          const actionEl = e.target.closest("[data-action]");
+          if (!actionEl) return;
+
+          const action = actionEl.getAttribute("data-action");
+          const id = actionEl.getAttribute("data-id");
+
+          if (action === "toggle-pay") {
+            if (state.openPayDrawerIds.has(id)) {
+              state.openPayDrawerIds.delete(id);
+            } else {
+              state.openPayDrawerIds.add(id);
+            }
+            renderAll();
+          } else if (action === "toggle-sched") {
+            if (state.openSchedDrawerIds.has(id)) {
+              state.openSchedDrawerIds.delete(id);
+            } else {
+              state.openSchedDrawerIds.add(id);
+            }
+            renderAll();
+          } else if (action === "save-payment") {
+            handleSavePayment(id);
+          } else if (action === "paid-in-full") {
+            handlePaidInFull(id);
+          } else if (action === "remove-payment") {
+            handleRemovePayment(
+              id,
+              actionEl.getAttribute("data-ptype"),
+              actionEl.getAttribute("data-pidx")
+            );
+          } else if (action === "delete-loan") {
+            handleDeleteLoan(id);
+          } else if (action === "cal-prev") {
+            if (state.calMonth === 0) {
+              state.calMonth = 11;
+              state.calYear -= 1;
+            } else {
+              state.calMonth -= 1;
+            }
+            renderAll();
+          } else if (action === "cal-next") {
+            if (state.calMonth === 11) {
+              state.calMonth = 0;
+              state.calYear += 1;
+            } else {
+              state.calMonth += 1;
+            }
+            renderAll();
+          } else if (action === "cal-today") {
+            const now = parseDateLocal(getTodayStr());
+            state.calYear = now.getFullYear();
+            state.calMonth = now.getMonth();
+            state.selectedCalDate = getTodayStr();
+            renderAll();
+          } else if (action === "select-cal-day") {
+            const dt = actionEl.getAttribute("data-date");
+            if (isValidDateStr(dt)) {
+              state.selectedCalDate = dt;
+              const parsed = parseDateLocal(dt);
+              state.calYear = parsed.getFullYear();
+              state.calMonth = parsed.getMonth();
+              renderAll();
+            }
+          } else if (action === "cal-mark-paid") {
+            handleCalendarMarkPaid(id, actionEl.getAttribute("data-amount"));
+          } else if (action === "copy-backup") {
+            handleCopyBackup();
+          } else if (action === "restore-backup") {
+            handleRestoreBackup();
+          }
+        });
+
+        // Delegated input/change tracking inside payment drawers so switching Type prefills amount
+        tabContent.addEventListener("change", (e) => {
+          const field = e.target.getAttribute("data-field");
+          const id = e.target.getAttribute("data-id");
+          if (!field || !id) return;
+
+          if (!state.payFormDrafts[id]) {
+            state.payFormDrafts[id] = { type: "interest", amount: "", date: getTodayStr() };
+          }
+
+          if (field === "type") {
+            const newType = e.target.value;
+            state.payFormDrafts[id].type = newType;
+            const loan = findLoanById(id);
+            if (loan) {
+              const todayStr = getTodayStr();
+              const ev = evaluateLoan(loan, todayStr, addDays(todayStr, 35));
+              state.payFormDrafts[id].amount =
+                newType === "principal"
+                  ? String(ev.remainingPrincipal)
+                  : ev.collectNow > 0
+                  ? String(ev.collectNow)
+                  : "";
+            }
+            renderAll();
+          } else if (field === "date") {
+            state.payFormDrafts[id].date = e.target.value;
+          }
+        });
+
+        tabContent.addEventListener("input", (e) => {
+          const field = e.target.getAttribute("data-field");
+          const id = e.target.getAttribute("data-id");
+          if (field === "amount" && id) {
+            if (!state.payFormDrafts[id]) {
+              state.payFormDrafts[id] = { type: "interest", amount: "", date: getTodayStr() };
+            }
+            state.payFormDrafts[id].amount = e.target.value;
+          }
+        });
+      }
+
+      // Boot sequence
+      initTheme();
+      document.getElementById("loanDateInput").value = getTodayStr();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
